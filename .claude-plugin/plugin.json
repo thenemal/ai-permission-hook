@@ -1,0 +1,10 @@
+{
+  "name": "ai-permission-hook",
+  "version": "1.0.0",
+  "description": "LLM-evaluated permission hook for Claude Code — auto-approves safe operations, blocks destructive commands, delegates ambiguous decisions to a lightweight LLM",
+  "author": {
+    "name": "Sebastian Plouzeau"
+  },
+  "repository": "https://github.com/thenemal/ai-permission-hook",
+  "license": "MIT"
+}
