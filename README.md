@@ -4,6 +4,15 @@ LLM-evaluated permission hook for Claude Code. Auto-approves safe operations, bl
 
 Replaces the abandoned [`cf-approve`](https://www.npmjs.com/package/@abdo-el-mobayad/claude-code-fast-permission-hook) npm package with a self-contained Claude Code plugin — zero npm dependencies.
 
+## Prerequisites
+
+- **Node.js 18+** — required to run the permission handler script. Install via [nvm](https://github.com/nvm-sh/nvm) (recommended) or your system package manager. The setup skill will check for node and offer to install it if missing.
+- **LLM API key** — needed for Tier 3 (ambiguous command) evaluation. Supported providers:
+  - [OpenRouter](https://openrouter.ai/) (default, recommended)
+  - [OpenAI](https://platform.openai.com/)
+  - [Anthropic](https://console.anthropic.com/)
+- **Claude Code** — the hook registers in `~/.claude/settings.json` and requires Claude Code's plugin system.
+
 ## How It Works
 
 Three-tier decision system for Claude Code's `PermissionRequest` hook:
@@ -69,7 +78,3 @@ The setup skill automatically detects an existing `cf-approve` installation and 
 npm uninstall -g @abdo-el-mobayad/claude-code-fast-permission-hook
 ```
 
-## Requirements
-
-- Node.js 18+ (ships with Claude Code)
-- An API key for OpenRouter, OpenAI, or Anthropic (for Tier 3 LLM decisions)
