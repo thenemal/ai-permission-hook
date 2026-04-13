@@ -29,6 +29,8 @@ Three-tier decision system for Claude Code's `PermissionRequest` hook:
 2. Run `/ai-permission-hook:setup` to configure
 3. Restart Claude Code
 
+**One setup per machine.** The hook is registered in `~/.claude/settings.json` and all runtime data lives at `~/.claude/permission-hook/` — both are global. Every Claude Code session on the machine shares the same hook, config, cache, and local rules. No per-session setup needed.
+
 ## Configuration
 
 All runtime data lives at `~/.claude/permission-hook/`:
