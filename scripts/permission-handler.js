@@ -44,10 +44,13 @@ function checkFastDecision(toolName, toolInput) {
     }
   }
 
-  // Custom allow patterns
+  // Custom allow patterns. Matched against the tool name AND the serialized input, mirroring
+  // the deny check above, so a pattern can name a specific command and not just a whole tool.
+  // Safe to broaden: both deny stages have already returned by this point, so an allow pattern
+  // can never override a deny.
   for (const pattern of config.customAllowPatterns) {
     const regex = new RegExp(pattern);
-    if (regex.test(toolName)) {
+    if (regex.test(toolName) || regex.test(JSON.stringify(toolInput))) {
       return { decision: 'allow', reason: `Allowed by custom pattern: ${pattern}` };
     }
   }

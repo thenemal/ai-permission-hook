@@ -85,6 +85,24 @@ Create `~/.claude/permission-hook/config.json` with the collected values:
 }
 ```
 
+Both pattern lists are regexes tested against the tool name and against the serialized tool
+input, so they can target a whole tool (`"^mcp__.*__create_"`) or one specific command.
+Deny is evaluated first and always wins over allow.
+
+Match the whole input rather than a command prefix — the same operation appears in several
+shapes (`git push …`, `cd <dir> && git push …`, `git -C <dir> push …`). To allow non-force
+pushes in any shape while still sending force pushes to the LLM:
+
+```json
+"customAllowPatterns": [
+  "^(?=.*\\bgit\\b)(?=.*\\bpush\\b)(?!.*(--force\\b|--force-with-lease\\b|\\s-f\\b|\\s\\+[^ ]*:))"
+]
+```
+
+A prefix-anchored pattern like `"git push(?!.*--force)"` looks equivalent but is wrong twice
+over: it misses `git -C <dir> push`, and it lets `git push origin +main:main` through, which
+is a force push written as a refspec.
+
 Also create the `cache/` and `logs/` subdirectories.
 
 ### Step 7: Test API Connectivity
